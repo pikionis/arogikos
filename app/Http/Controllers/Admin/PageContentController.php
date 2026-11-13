@@ -79,6 +79,61 @@ class PageContentController extends Controller
         return back()->with('status', 'Τα κείμενα αποθηκεύτηκαν.');
     }
 
+    /**
+     * Save — or delete — one row of a collection, from its own buttons.
+     *
+     * Ο πίνακας έχει δεκατέσσερις υπηρεσίες: ένα κουμπί αποθήκευσης στο τέλος
+     * της σελίδας σήμαινε ότι για κάθε μικροδιόρθωση έπρεπε να κατέβεις ως
+     * εκεί. Τώρα κάθε υπηρεσία έχει το δικό της.
+     *
+     * Αποθηκεύεται ολόκληρη η συλλογή και όχι μόνο η μία σειρά, επίτηδες: η
+     * φόρμα στέλνει έτσι κι αλλιώς τα πάντα, και κρατώντας μόνο τη μία θα
+     * πετούσαμε στα σκουπίδια τη σειρά που μόλις άλλαξε κάποιος σέρνοντας, ή
+     * μια διόρθωση που έκανε παραδίπλα. Το μήνυμα λέει ποια αφορούσε.
+     */
+    public function updateItem(Request $request, string $pageKey, string $fieldKey): RedirectResponse
+    {
+        $this->authorize('manage-pages');
+
+        $page = config("cms-content.{$pageKey}");
+
+        if (! $page) {
+            throw new NotFoundHttpException;
+        }
+
+        $field = collect($this->fieldsOf($page))->firstWhere('key', $fieldKey);
+
+        if (! $field || ($field['type'] ?? null) !== 'collection') {
+            throw new NotFoundHttpException;
+        }
+
+        $rows = array_values((array) $request->input("fields.{$fieldKey}", []));
+
+        // Ο δείκτης έρχεται από το ίδιο το κουμπί τη στιγμή του κλικ, γιατί το
+        // σύρσιμο ξαναριθμεί τις σειρές και ένας δείκτης ψημένος στο HTML θα
+        // έδειχνε αλλού.
+        $removing = $request->has('remove') ? (int) $request->input('remove') : null;
+        $at = $removing ?? (int) $request->input('item', 0);
+
+        // Το όνομα διαβάζεται πριν φύγει η σειρά, για να το πει το μήνυμα.
+        $name = trim((string) ($rows[$at]['name'] ?? ''));
+
+        if ($removing !== null) {
+            unset($rows[$removing]);
+            $rows = array_values($rows);
+        }
+
+        $this->saveField($pageKey, $field, [$fieldKey => $rows], $request);
+
+        Content::flush();
+
+        $what = $name !== '' ? "«{$name}»" : 'Η εγγραφή';
+
+        return back()
+            ->with('status', $removing !== null ? "{$what} διαγράφηκε." : "{$what} αποθηκεύτηκε.")
+            ->with('open_item', $removing !== null ? null : $fieldKey.':'.$at);
+    }
+
     /** Drop every override for a page, restoring the shipped copy. */
     public function reset(string $pageKey): RedirectResponse
     {

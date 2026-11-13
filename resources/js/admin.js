@@ -314,14 +314,27 @@ Alpine.data('collectionField', () => ({
         if (first) first.focus();
     },
 
-    remove(event) {
-        const row = event.target.closest('.a-collection-row');
-        const name = this.title(row.querySelector('.a-collection-head'));
+    /* Η θέση της σειράς τη στιγμή που πατήθηκε το κουμπί. Το σύρσιμο
+       ξαναριθμεί τις σειρές, οπότε ο δείκτης δεν μπορεί να ζει στο HTML. */
+    index(el) {
+        return this.rows().indexOf(el.closest('.a-collection-row'));
+    },
 
-        if (!window.confirm(`Να αφαιρεθεί «${name}»; Θα φύγει και από το site.`)) return;
+    markSave(event) {
+        event.currentTarget.value = this.index(event.currentTarget);
+    },
 
-        row.remove();
-        this.renumber();
+    markRemove(event) {
+        const button = event.currentTarget;
+        const name = this.title(button);
+
+        if (!window.confirm(`Να διαγραφεί «${name}»; Θα φύγει και από το site.`)) {
+            event.preventDefault();
+
+            return;
+        }
+
+        button.value = this.index(button);
     },
 
     /* ---- ordering ---- */

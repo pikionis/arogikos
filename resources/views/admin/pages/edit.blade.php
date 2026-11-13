@@ -61,7 +61,7 @@
 
                     @foreach ($group['fields'] as $field)
                         @if ($field['type'] === 'collection')
-                            <x-admin.collection-field :field="$field" :items="$values[$field['key']] ?? []" />
+                            <x-admin.collection-field :field="$field" :items="$values[$field['key']] ?? []" :page-key="$pageKey" />
                         @elseif ($field['type'] === 'repeater')
                             @php $items = $values[$field['key']] ?? []; @endphp
 

@@ -153,6 +153,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/', [PageContentController::class, 'index'])->name('index');
             Route::get('{pageKey}', [PageContentController::class, 'edit'])->name('edit');
             Route::put('{pageKey}', [PageContentController::class, 'update'])->name('update');
+            Route::put('{pageKey}/item/{fieldKey}', [PageContentController::class, 'updateItem'])->name('item');
             Route::delete('{pageKey}/reset', [PageContentController::class, 'reset'])->name('reset');
         });
 

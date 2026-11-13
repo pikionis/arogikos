@@ -875,3 +875,18 @@
 .a-collection-remove:focus-visible { outline: 3px solid var(--color-coral); outline-offset: 2px; }
 
 .a-collection-body { padding: 16px 14px 4px; }
+
+/* Κλειστή η σειρά είναι μια γραμμή· ανοιχτή ξεχωρίζει από τις διπλανές της. */
+.a-collection-row.is-open { box-shadow: 0 0 0 2px var(--color-green-200, #cde9da); }
+.a-collection-edit {
+    margin-left: auto; font-weight: 700; font-size: .82rem;
+    color: var(--color-green-700, #1c7a4a); padding: 6px 12px;
+    border-radius: 999px; border: 1px solid currentColor; background: transparent;
+}
+.a-collection-edit:hover { background: #fff; }
+.a-collection-edit:focus-visible { outline: 3px solid var(--color-green-700, #1c7a4a); outline-offset: 2px; }
+.a-collection-foot {
+    display: flex; gap: 10px; align-items: center;
+    margin: 4px -14px 0; padding: 14px; border-top: 1px solid var(--color-hair, #e8e4de);
+}
+.a-collection-foot .a-collection-remove { margin-left: auto; }

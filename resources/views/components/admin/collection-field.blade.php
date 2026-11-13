@@ -3,6 +3,8 @@
     'field',
     // The rows as they stand.
     'items' => [],
+    // Which page we are on — each row's buttons post to its own action.
+    'pageKey',
 ])
 
 @php
@@ -32,6 +34,7 @@
                 'item' => $item,
                 'index' => $i,
                 'isTemplate' => false,
+                'pageKey' => $pageKey,
             ])
         @endforeach
     </div>
@@ -43,6 +46,7 @@
             'item' => $blank,
             'index' => '__NEW__',
             'isTemplate' => true,
+            'pageKey' => $pageKey,
         ])
     </template>
 

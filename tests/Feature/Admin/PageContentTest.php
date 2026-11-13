@@ -346,3 +346,109 @@ it('edits the About page SEO from the one place that owns it', function () {
         ->assertSee('Ο τίτλος SEO μας για τη Google', false)
         ->assertSee('Η περιγραφή SEO μας για τη Google.', false);
 });
+
+/* ------------------------------------------- one row, its own save button */
+
+/**
+ * Το σώμα της φόρμας όπως το στέλνει ο πίνακας: όλες οι σειρές, με τη σειρά
+ * που φαίνονται.
+ *
+ * @param  array<int, string>  $names
+ * @return array<int, array<string, mixed>>
+ */
+function serviceRows(array $names): array
+{
+    return array_map(fn (string $n) => [
+        'name' => $n,
+        'lead' => "Εισαγωγή για $n.",
+        'icon' => 'network',
+        'signs' => '',
+        'bullets' => '',
+        'process' => '',
+        'note' => '',
+        'card_body' => '',
+        'on_home' => '1',
+    ], $names);
+}
+
+it('saves one service from its own button', function () {
+    $rows = serviceRows(['Πρώτη', 'Δεύτερη', 'Τρίτη']);
+    $rows[1]['lead'] = 'Αλλαγμένη εισαγωγή.';
+
+    $this->actingAs(pagesUser(Role::Owner))
+        ->put(route('admin.pages.item', ['services', 'services']), [
+            'fields' => ['services' => $rows],
+            'item' => 1,
+        ])
+        ->assertRedirect()
+        ->assertSessionHas('status', '«Δεύτερη» αποθηκεύτηκε.');
+
+    $saved = content_items('services.services');
+
+    expect($saved)->toHaveCount(3)
+        ->and($saved[1]['lead'])->toBe('Αλλαγμένη εισαγωγή.')
+        ->and(array_column($saved, 'name'))->toBe(['Πρώτη', 'Δεύτερη', 'Τρίτη']);
+});
+
+it('keeps an order changed by dragging when one row is saved', function () {
+    // Η φόρμα στέλνει τη νέα σειρά· κρατώντας μόνο τη μία σειρά θα την
+    // πετούσαμε, και το σύρσιμο θα ακυρωνόταν από την αποθήκευση.
+    $this->actingAs(pagesUser(Role::Owner))
+        ->put(route('admin.pages.item', ['services', 'services']), [
+            'fields' => ['services' => serviceRows(['Τρίτη', 'Πρώτη', 'Δεύτερη'])],
+            'item' => 0,
+        ])->assertRedirect();
+
+    expect(array_column(content_items('services.services'), 'name'))
+        ->toBe(['Τρίτη', 'Πρώτη', 'Δεύτερη']);
+});
+
+it('deletes one service from its own button', function () {
+    $this->actingAs(pagesUser(Role::Owner))
+        ->put(route('admin.pages.item', ['services', 'services']), [
+            'fields' => ['services' => serviceRows(['Πρώτη', 'Δεύτερη', 'Τρίτη'])],
+            'remove' => 1,
+        ])
+        ->assertRedirect()
+        ->assertSessionHas('status', '«Δεύτερη» διαγράφηκε.');
+
+    expect(array_column(content_items('services.services'), 'name'))->toBe(['Πρώτη', 'Τρίτη']);
+});
+
+it('reopens the row it just saved', function () {
+    $this->actingAs(pagesUser(Role::Owner))
+        ->put(route('admin.pages.item', ['services', 'services']), [
+            'fields' => ['services' => serviceRows(['Πρώτη', 'Δεύτερη'])],
+            'item' => 1,
+        ])
+        ->assertSessionHas('open_item', 'services:1');
+});
+
+it('refuses a field that is not a collection', function () {
+    $this->actingAs(pagesUser(Role::Owner))
+        ->put(route('admin.pages.item', ['services', 'hero.title']), [
+            'fields' => ['hero.title' => 'x'],
+            'item' => 0,
+        ])
+        ->assertNotFound();
+});
+
+it('forbids an editor from saving a single row', function () {
+    $this->actingAs(pagesUser(Role::Editor))
+        ->put(route('admin.pages.item', ['services', 'services']), [
+            'fields' => ['services' => serviceRows(['Πρώτη'])],
+            'item' => 0,
+        ])
+        ->assertForbidden();
+});
+
+it('gives every service its own save button on the form', function () {
+    $html = $this->actingAs(pagesUser(Role::Owner))
+        ->get(route('admin.pages.edit', 'services'))->assertOk()->getContent();
+
+    $action = route('admin.pages.item', ['services', 'services']);
+
+    expect(substr_count($html, 'formaction="'.e($action).'"'))
+        // Μία αποθήκευση και μία διαγραφή ανά υπηρεσία, συν το κρυφό πρότυπο.
+        ->toBe((count(content_items('services.services')) + 1) * 2);
+});
