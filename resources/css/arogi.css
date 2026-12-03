@@ -326,7 +326,7 @@ html.reveal-on .reveal.in { opacity: 1; transform: none; }
    πάνω σε έναν τίτλο 58px διαβάζονταν σαν ένα μπλοκ. Λίγο μικρότερος τίτλος,
    και αέρας ανάμεσά τους. */
 .hero-copy .eyebrow { display: flex; margin-bottom: var(--s-4); line-height: 1.5; }
-.hero-copy h1 { font-size: clamp(1.95rem, 4.6vw, 3.05rem); margin-bottom: var(--s-5); }
+.hero-copy h1 { font-size: clamp(1.7rem, 4.1vw, 2.75rem); margin-bottom: var(--s-5); }
 .hero-copy .lead { margin-bottom: var(--s-8); max-width: 34ch; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 .hero-stage { background: var(--soft-yellow); border-radius: var(--r-xl); padding: var(--s-6); position: relative; }
