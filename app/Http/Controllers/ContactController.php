@@ -10,6 +10,7 @@ use App\Models\Cms\ContactMessage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Mail;
+use PostHog\Laravel\Facades\PostHog;
 
 class ContactController extends Controller
 {
@@ -29,6 +30,8 @@ class ContactController extends Controller
         $messageModel = cms_model('contact_message');
 
         $message = $messageModel::create($request->validated());
+
+        PostHog::capture('contact_message_submitted');
 
         $recipient = setting('contact_form_recipient', setting('email'));
 

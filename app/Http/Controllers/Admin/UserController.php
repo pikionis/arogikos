@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use PostHog\Laravel\Facades\PostHog;
 
 class UserController extends Controller
 {
@@ -72,6 +73,10 @@ class UserController extends Controller
 
         Notification::route('mail', $email)
             ->notify(new PanelInvitation($invitation, $acceptUrl));
+
+        PostHog::capture('user_invitation_sent', [
+            'role' => $validated['role'],
+        ]);
 
         return back()
             ->with('status', "Η πρόσκληση για {$email} δημιουργήθηκε.")

@@ -12,6 +12,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use PostHog\Laravel\Facades\PostHog;
 
 class GalleryController extends Controller
 {
@@ -48,6 +49,8 @@ class GalleryController extends Controller
         $album = new $albumModel;
         $this->fill($album, $request);
         $album->save();
+
+        PostHog::capture('gallery_album_created');
 
         return redirect()
             ->route('admin.gallery.edit', $album)
@@ -128,6 +131,10 @@ class GalleryController extends Controller
         }
 
         $count = count($validated['photos']);
+
+        PostHog::capture('gallery_photos_uploaded', [
+            'photo_count' => $count,
+        ]);
 
         return back()->with('status', "Προστέθηκαν {$count} φωτογραφίες.");
     }

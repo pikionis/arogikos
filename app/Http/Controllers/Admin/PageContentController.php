@@ -12,6 +12,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use PostHog\Laravel\Facades\PostHog;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -76,6 +77,11 @@ class PageContentController extends Controller
 
         Content::flush();
 
+        PostHog::capture('page_content_updated', [
+            'page_key' => $pageKey,
+            'update_scope' => 'page',
+        ]);
+
         return back()->with('status', 'Τα κείμενα αποθηκεύτηκαν.');
     }
 
@@ -126,6 +132,12 @@ class PageContentController extends Controller
         $this->saveField($pageKey, $field, [$fieldKey => $rows], $request);
 
         Content::flush();
+
+        PostHog::capture('page_content_updated', [
+            'page_key' => $pageKey,
+            'update_scope' => 'collection_item',
+            'action' => $removing !== null ? 'removed' : 'saved',
+        ]);
 
         $what = $name !== '' ? "«{$name}»" : 'Η εγγραφή';
 

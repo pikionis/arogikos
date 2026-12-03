@@ -14,6 +14,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use PostHog\Laravel\Facades\PostHog;
 
 class ArticleController extends Controller
 {
@@ -69,6 +70,10 @@ class ArticleController extends Controller
 
         MediaUpload::sync($article, $request, 'cover');
 
+        PostHog::capture('article_created', [
+            'is_published' => $article->is_published,
+        ]);
+
         return redirect()
             ->route('admin.articles.edit', $article)
             ->with('status', 'Το άρθρο δημιουργήθηκε.');
@@ -96,6 +101,10 @@ class ArticleController extends Controller
 
         MediaUpload::sync($article, $request, 'cover');
 
+        PostHog::capture('article_updated', [
+            'is_published' => $article->is_published,
+        ]);
+
         return back()->with('status', 'Οι αλλαγές αποθηκεύτηκαν.');
     }
 
@@ -104,7 +113,12 @@ class ArticleController extends Controller
         $this->authorize('manage-content');
 
         $title = $article->title;
+
         $article->delete();
+
+        PostHog::capture('article_deleted', [
+            'is_published' => $article->is_published,
+        ]);
 
         return redirect()
             ->route('admin.articles.index')

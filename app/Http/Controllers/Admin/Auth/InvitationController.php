@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\ValidationException;
+use PostHog\Laravel\Facades\PostHog;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -107,6 +108,14 @@ class InvitationController extends Controller
 
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
+
+        PostHog::identify([
+            'distinctId' => $user->getPostHogDistinctId(),
+            'properties' => $user->getPostHogProperties(),
+        ]);
+        PostHog::capture('user_invitation_accepted', [
+            'role' => $user->role->value,
+        ], $user->getPostHogDistinctId());
 
         return redirect()
             ->route('admin.dashboard')
