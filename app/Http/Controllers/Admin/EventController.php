@@ -11,6 +11,7 @@ use App\Support\MediaUpload;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
+use PostHog\Laravel\Facades\PostHog;
 
 class EventController extends Controller
 {
@@ -48,6 +49,10 @@ class EventController extends Controller
         MediaUpload::sync($event, $request, 'cover');
         MediaUpload::syncMany($event, $request, 'photos', 'photos');
 
+        PostHog::capture('event_created', [
+            'is_published' => $event->is_published,
+        ]);
+
         return redirect()
             ->route('admin.events.edit', $event)
             ->with('status', 'Η εκδήλωση δημιουργήθηκε.');
@@ -68,6 +73,10 @@ class EventController extends Controller
         MediaUpload::sync($event, $request, 'cover');
         MediaUpload::syncMany($event, $request, 'photos', 'photos');
 
+        PostHog::capture('event_updated', [
+            'is_published' => $event->is_published,
+        ]);
+
         return back()->with('status', 'Οι αλλαγές αποθηκεύτηκαν.');
     }
 
@@ -76,7 +85,12 @@ class EventController extends Controller
         $this->authorize('manage-content');
 
         $title = $event->title;
+
         $event->delete();
+
+        PostHog::capture('event_deleted', [
+            'is_published' => $event->is_published,
+        ]);
 
         return redirect()
             ->route('admin.events.index')

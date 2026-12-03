@@ -71,4 +71,27 @@ class User extends Authenticatable
     {
         return $this->role === Role::Editor;
     }
+
+    /**
+     * Stable PostHog distinct ID. The primary key remains constant when a
+     * person changes their name or email address.
+     */
+    public function getPostHogDistinctId(): string
+    {
+        return (string) $this->getKey();
+    }
+
+    /**
+     * Person properties attached when this account authenticates.
+     *
+     * @return array<string, string>
+     */
+    public function getPostHogProperties(): array
+    {
+        return [
+            'email' => $this->email,
+            'name' => $this->name,
+            'role' => $this->role->value,
+        ];
+    }
 }

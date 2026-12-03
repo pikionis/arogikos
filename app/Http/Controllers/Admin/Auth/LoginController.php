@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use PostHog\Laravel\Facades\PostHog;
 
 class LoginController extends Controller
 {
@@ -51,11 +52,21 @@ class LoginController extends Controller
 
         $user->forceFill(['last_login_at' => now()])->saveQuietly();
 
+        PostHog::identify([
+            'distinctId' => $user->getPostHogDistinctId(),
+            'properties' => $user->getPostHogProperties(),
+        ]);
+        PostHog::capture('user_logged_in', [
+            'login_method' => 'password',
+        ], $user->getPostHogDistinctId());
+
         return redirect()->intended(route('admin.dashboard'));
     }
 
     public function destroy(Request $request): RedirectResponse
     {
+        PostHog::capture('user_logged_out');
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
