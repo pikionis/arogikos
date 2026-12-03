@@ -508,6 +508,12 @@ html.reveal-on .reveal.in { opacity: 1; transform: none; }
   display: -webkit-box; -webkit-box-orient: vertical;
   -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
 }
+/* Ανοιχτή, η εισαγωγή λέγεται ολόκληρη. Κλειστή κόβεται στις δύο γραμμές με
+   αποσιωπητικά — και αυτά υπόσχονται συνέχεια· αν το «Διαβάστε περισσότερα»
+   άνοιγε τα πάντα εκτός από αυτήν, τα αποσιωπητικά θα ήταν ψέμα. */
+.svc-band[open] .svc-head-text p {
+  display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible;
+}
 .svc-toggle {
   flex: none; display: inline-flex; align-items: center; gap: 6px;
   font-family: var(--font-head); font-weight: 800; font-size: .92rem;
