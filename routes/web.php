@@ -22,7 +22,8 @@ Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 
 Route::get('/ekdiloseis', [EventsController::class, 'index'])->name('events');
 Route::get('/ekdiloseis/{event}', [EventsController::class, 'show'])->name('events.show');
-Route::get('/gallery', GalleryController::class)->name('gallery');
+Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery');
+Route::get('/gallery/{album}', [GalleryController::class, 'show'])->name('gallery.show');
 
 Route::get('/epikoinonia', [ContactController::class, 'show'])->name('contact');
 Route::post('/epikoinonia', [ContactController::class, 'store'])->name('contact.store');

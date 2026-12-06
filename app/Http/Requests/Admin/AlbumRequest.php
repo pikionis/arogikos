@@ -28,6 +28,8 @@ class AlbumRequest extends FormRequest
                 Rule::unique('albums', 'slug')->ignore($albumId),
             ],
             'description' => ['nullable', 'string', 'max:1000'],
+            'event_id' => ['nullable', 'integer', Rule::exists('events', 'id')],
+            'held_on' => ['nullable', 'date'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
         ];
     }

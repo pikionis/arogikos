@@ -890,3 +890,36 @@
     margin: 4px -14px 0; padding: 14px; border-top: 1px solid var(--color-hair, #e8e4de);
 }
 .a-collection-foot .a-collection-remove { margin-left: auto; }
+
+/* --- ανέβασμα φωτογραφιών και βίντεο στο gallery --- */
+.a-drop {
+    position: relative; display: grid; justify-items: center; gap: 4px;
+    padding: 28px 18px; text-align: center; cursor: pointer;
+    border: 2px dashed var(--admin-border); border-radius: 12px;
+    background: var(--color-soft-green); color: var(--color-ink-600);
+    transition: border-color .15s, background .15s;
+}
+.a-drop:hover, .a-drop.is-over, .a-drop:focus-within { border-color: var(--color-green-700); background: #e3f3ea; }
+.a-drop strong { color: var(--color-ink); font-size: 1rem; }
+.a-drop-icon { font-size: 1.6rem; color: var(--color-green-700); line-height: 1; }
+/* Το πεδίο μένει προσβάσιμο (και πατιέται) αλλά καλύπτεται από τον χώρο. */
+.a-drop-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.a-queue { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; max-height: 420px; overflow-y: auto; }
+.a-queue-item {
+    display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center;
+    padding: 8px; border: 1px solid var(--admin-border); border-radius: 10px; background: #fff;
+}
+.a-queue-item.is-error { border-color: var(--color-coral); background: var(--color-soft-coral); }
+.a-queue-item.is-done { opacity: .7; }
+.a-queue-thumb { position: relative; width: 52px; height: 52px; border-radius: 8px; overflow: hidden; background: var(--color-soft-green); }
+.a-queue-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.a-queue-kind {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    color: #fff; font-size: .9rem; text-shadow: 0 1px 4px rgba(0,0,0,.5);
+}
+.a-queue-main { display: grid; gap: 3px; min-width: 0; }
+.a-queue-name { font-size: .86rem; font-weight: 600; color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.a-queue-note { font-size: .78rem; color: var(--color-ink-600); }
+.is-error .a-queue-note { color: var(--color-coral-700); font-weight: 600; }
+.a-queue-bar { display: block; height: 5px; border-radius: 3px; background: var(--color-soft-green); overflow: hidden; }
+.a-queue-bar span { display: block; height: 100%; background: var(--color-green-700); transition: width .2s; }

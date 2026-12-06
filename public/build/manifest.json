@@ -420,7 +420,7 @@
     "src": "node_modules/@fontsource/source-sans-3/files/source-sans-3-vietnamese-700-normal.woff2"
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-Dax6E4r8.css",
+    "file": "assets/admin-Ghay_Qvk.css",
     "name": "admin",
     "names": [
       "admin.css"
@@ -535,7 +535,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-Dyyr8paj.css",
+    "file": "assets/app-af69Q-ST.css",
     "name": "app",
     "names": [
       "app.css"
@@ -650,7 +650,7 @@
     ]
   },
   "resources/js/admin.js": {
-    "file": "assets/admin-DSV0SVDd.js",
+    "file": "assets/admin-B8UuMdib.js",
     "name": "admin",
     "src": "resources/js/admin.js",
     "isEntry": true,
@@ -662,7 +662,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-BROZqjdX.js",
+    "file": "assets/app-D5p5zIjc.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
