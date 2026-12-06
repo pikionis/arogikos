@@ -8,6 +8,7 @@ use App\Support\SitemapCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Spatie\MediaLibrary\HasMedia;
@@ -71,6 +72,12 @@ class Event extends Model implements HasMedia
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    /** The gallery folder made for this event, if there is one. */
+    public function album(): HasOne
+    {
+        return $this->hasOne(Album::class)->latestOfMany();
     }
 
     /** The photographs from the day, oldest upload first. */

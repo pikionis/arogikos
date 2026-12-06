@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\Cms\Album;
 use App\Models\Cms\Article;
 use App\Models\Cms\Event;
 use App\Support\SitemapCache;
@@ -48,6 +49,16 @@ class SitemapController extends Controller
                     Url::create(route('events.show', $e))
                         ->setLastModificationDate($e->updated_at)
                         ->setPriority(0.6)
+                ));
+
+            // Every gallery folder that has something in it has its own page.
+            /** @var class-string<Album> $albumModel */
+            $albumModel = cms_model('album');
+            $albumModel::query()->has('photos')->get()
+                ->each(fn (Album $a) => $sitemap->add(
+                    Url::create(route('gallery.show', $a->slug))
+                        ->setLastModificationDate($a->updated_at)
+                        ->setPriority(0.5)
                 ));
 
             // NOTE: this used to also emit every published `pages` row at

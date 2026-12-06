@@ -854,6 +854,48 @@ html.reveal-on .reveal.in { opacity: 1; transform: none; }
 .gal-item { break-inside: avoid; margin-bottom: var(--s-5); cursor: pointer; border-radius: var(--r-lg); }
 .gal-item.tall { aspect-ratio: 3/4; } .gal-item.wide { aspect-ratio: 4/3; } .gal-item.sq { aspect-ratio: 1/1; }
 
+/* ---- gallery folders ---- */
+.folder-card .post-cover { background: var(--soft-green); }
+/* Πόσα έχει μέσα ο φάκελος, πάνω στο εξώφυλλο — όπως ο αριθμός σε ένα άλμπουμ του κινητού. */
+.folder-count {
+  position: absolute; left: var(--s-3); bottom: var(--s-3);
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,.92); color: var(--ink);
+  font-family: var(--font-head); font-weight: 800; font-size: .8rem;
+  padding: 6px 12px; border-radius: var(--r-pill); box-shadow: var(--shadow-card);
+}
+.folder-play { color: var(--coral-700); font-size: .7rem; }
+.folder-facts {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-3) var(--s-5);
+  margin-top: var(--s-6);
+  font-family: var(--font-head); font-weight: 700; color: var(--ink-600);
+}
+.folder-facts .chip { text-decoration: none; }
+/* Ένας φάκελος έχει συχνά δεκάδες φωτογραφίες: στο κινητό δύο στη σειρά, όχι μία. */
+@media (max-width: 560px) {
+  .gal-grid.gal-dense { columns: 2; column-gap: var(--s-3); }
+  .gal-grid.gal-dense .gal-item { margin-bottom: var(--s-3); }
+  .gal-grid.gal-dense .gal-play { width: 44px; height: 44px; }
+  .gal-grid.gal-dense .gal-play::after { border-width: 8px 0 8px 13px; }
+}
+.gal-item { position: relative; }
+.gal-item:focus-visible { outline: 3px solid var(--green-700); outline-offset: 4px; }
+/* Ένα βίντεο ξεχωρίζει από μια φωτογραφία με το κουμπί αναπαραγωγής στη μέση. */
+.gal-play {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 64px; height: 64px; border-radius: 50%;
+  background: rgba(255,255,255,.9); box-shadow: var(--shadow-lift);
+  pointer-events: none; transition: transform .3s var(--ease-out);
+}
+.gal-play::after {
+  content: ""; position: absolute; top: 50%; left: 54%; transform: translate(-50%, -50%);
+  border-style: solid; border-width: 11px 0 11px 18px;
+  border-color: transparent transparent transparent var(--coral-700);
+}
+.gal-item:hover .gal-play { transform: translate(-50%, -50%) scale(1.08); }
+.lb-video { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: var(--r-lg); overflow: hidden; background: #000; }
+.lb-video video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+
 /* ---- lightbox ---- */
 .lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(43,43,43,.86); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: var(--s-8); }
 .lightbox.open { display: flex; }

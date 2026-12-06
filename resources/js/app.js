@@ -94,7 +94,14 @@ import { motif } from './motifs.js';
       const tint = it.dataset.tint || 'var(--soft-green)';
       const shape = it.dataset.shape || 'arch';
       const frameClass = shape === 'circle' ? 'frame-circle' : 'frame-arch';
-      if (it.dataset.full) {
+      if (it.dataset.video) {
+        // Το βίντεο παίζει στο ίδιο παράθυρο με τις φωτογραφίες, χωρίς ήχο
+        // στην αρχή: ο επισκέπτης τον ανοίγει αν θέλει.
+        stage.innerHTML = `<div class="lb-video"><video controls autoplay muted playsinline preload="metadata"></video></div>`;
+        const v = stage.querySelector('video');
+        if (it.dataset.full) v.poster = it.dataset.full;
+        v.src = it.dataset.video;
+      } else if (it.dataset.full) {
         stage.innerHTML = `<div class="lb-frame ${frameClass}" style="background:${tint}"><img src="${it.dataset.full}" alt="${it.dataset.cap || ''}" style="width:100%;height:100%;object-fit:cover"></div>`;
       } else {
         stage.innerHTML = `<div class="lb-frame ${frameClass}" style="background:${tint}"><div class="photo-ph" style="background:transparent"></div></div>`;
@@ -102,14 +109,20 @@ import { motif } from './motifs.js';
       }
       cap.textContent = it.dataset.cap || '';
     }
-    items.forEach((it, i) => it.addEventListener('click', () => { ov.classList.add('open'); document.body.style.overflow = 'hidden'; show(i); }));
-    ov.querySelector('.lb-close').addEventListener('click', () => { ov.classList.remove('open'); document.body.style.overflow = ''; });
+    function open(i) { ov.classList.add('open'); document.body.style.overflow = 'hidden'; show(i); }
+    // Κλείνοντας, το βίντεο σταματά: δεν μένει να παίζει πίσω από τη σελίδα.
+    function close() { ov.classList.remove('open'); document.body.style.overflow = ''; stage.innerHTML = ''; }
+    items.forEach((it, i) => {
+      it.addEventListener('click', () => open(i));
+      it.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i); } });
+    });
+    ov.querySelector('.lb-close').addEventListener('click', close);
     ov.querySelector('.lb-prev').addEventListener('click', () => show(idx - 1));
     ov.querySelector('.lb-next').addEventListener('click', () => show(idx + 1));
-    ov.addEventListener('click', e => { if (e.target === ov) { ov.classList.remove('open'); document.body.style.overflow = ''; } });
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
     document.addEventListener('keydown', e => {
       if (!ov.classList.contains('open')) return;
-      if (e.key === 'Escape') { ov.classList.remove('open'); document.body.style.overflow = ''; }
+      if (e.key === 'Escape') close();
       if (e.key === 'ArrowLeft') show(idx - 1);
       if (e.key === 'ArrowRight') show(idx + 1);
     });
