@@ -8,6 +8,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\EventsController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LlmsTxtController;
 use App\Http\Controllers\ServicesController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
@@ -28,5 +29,6 @@ Route::get('/epikoinonia', [ContactController::class, 'show'])->name('contact');
 Route::post('/epikoinonia', [ContactController::class, 'store'])->name('contact.store');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('/llms.txt', LlmsTxtController::class)->name('llms');
 
 require __DIR__.'/admin.php';
