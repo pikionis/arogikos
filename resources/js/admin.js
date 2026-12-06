@@ -708,6 +708,234 @@ Alpine.data('photoCrop', (ratio = 1) => ({
     },
 }));
 
+/**
+ * Bulk upload of photos and short videos into a gallery folder.
+ *
+ * Photos are shrunk in the browser (long side 2400px, JPEG) before they
+ * leave, so a phone's 8 MB picture goes up as a few hundred KB. Videos are
+ * checked for length and size before any upload, and a still is taken from
+ * each to serve as its cover. Files go up one per request, two at a time,
+ * with a progress bar each; one failure does not stop the rest.
+ *
+ * Without JavaScript the same <form> posts the chosen files as they are.
+ */
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
+const MAX_SIDE = 2400;
+
+function canvasBlob(canvas, type, quality) {
+    return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
+}
+
+async function shrinkImage(file) {
+    let bitmap;
+    try {
+        bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    } catch {
+        bitmap = await createImageBitmap(file);
+    }
+    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext('2d');
+    // A transparent PNG would turn black as JPEG.
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await canvasBlob(canvas, 'image/jpeg', 0.85);
+    // Already small enough: keep the original rather than lose quality.
+    if (!blob || (scale === 1 && file.type === 'image/jpeg' && file.size <= blob.size)) {
+        return file;
+    }
+    const name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+    return new File([blob], name, { type: 'image/jpeg' });
+}
+
+/** Duration and a still from the video, or null for each it cannot read. */
+function inspectVideo(file) {
+    return new Promise((resolve) => {
+        const url = URL.createObjectURL(file);
+        const video = document.createElement('video');
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = 'auto';
+        let duration = null;
+        const finish = (poster) => {
+            URL.revokeObjectURL(url);
+            resolve({ duration, poster });
+        };
+        const timer = setTimeout(() => finish(null), 15000);
+        video.addEventListener('error', () => { clearTimeout(timer); finish(null); });
+        video.addEventListener('loadedmetadata', () => {
+            duration = Number.isFinite(video.duration) ? video.duration : null;
+            video.currentTime = Math.min(1, (duration || 2) / 2);
+        });
+        video.addEventListener('seeked', async () => {
+            clearTimeout(timer);
+            try {
+                const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(video.videoWidth * scale);
+                canvas.height = Math.round(video.videoHeight * scale);
+                if (!canvas.width || !canvas.height) return finish(null);
+                canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+                const blob = await canvasBlob(canvas, 'image/jpeg', 0.8);
+                finish(blob ? new File([blob], 'poster.jpg', { type: 'image/jpeg' }) : null);
+            } catch {
+                finish(null);
+            }
+        }, { once: true });
+        video.src = url;
+    });
+}
+
+const mb = (bytes) => (bytes / 1024 / 1024).toFixed(1).replace('.', ',') + ' MB';
+
+Alpine.data('galleryUploader', (config) => {
+  // Files stay out of Alpine's reactive proxies: a proxied File is not a
+  // Blob as far as FormData and createImageBitmap are concerned.
+  const files = new Map();
+  const posters = new Map();
+
+  return {
+    items: [],
+    over: false,
+    busy: false,
+    summary: '',
+    seq: 0,
+
+    total() { return this.items.length; },
+    done() { return this.items.filter((i) => i.state === 'done' || i.state === 'error').length; },
+    ready() { return this.items.some((i) => i.state === 'waiting'); },
+
+    add(fileList) {
+        for (const file of Array.from(fileList || [])) {
+            const video = VIDEO_TYPES.includes(file.type) || /\.(mov|mp4|webm)$/i.test(file.name);
+            const image = IMAGE_TYPES.includes(file.type);
+            const id = ++this.seq;
+            files.set(id, file);
+            const item = {
+                id, name: file.name, size: file.size, video,
+                preview: image ? URL.createObjectURL(file) : null,
+                state: 'waiting', note: video ? 'Βίντεο · ' + mb(file.size) : mb(file.size),
+                progress: 0, duration: null,
+            };
+
+            if (!image && !video) {
+                item.state = 'error';
+                item.note = 'Αυτό το αρχείο δεν είναι φωτογραφία ή βίντεο που δέχεται το site (JPG, PNG, WebP, MP4, MOV).';
+            } else if (video && file.size > config.maxVideoMb * 1024 * 1024) {
+                item.state = 'error';
+                item.note = `Πολύ μεγάλο βίντεο (${mb(file.size)}). Έως ${config.maxVideoMb} MB: κόψτε το ή τραβήξτε σε 720p.`;
+            }
+
+            this.items.push(item);
+
+            // Work on the reactive copy, or the list would not update.
+            const live = this.items[this.items.length - 1];
+            if (video && live.state === 'waiting') this.check(live);
+        }
+        // Lets the same file be picked again after removing it.
+        if (this.$refs.input) this.$refs.input.value = '';
+    },
+
+    async check(item) {
+        item.state = 'checking';
+        item.note = 'Έλεγχος βίντεο…';
+        const { duration, poster } = await inspectVideo(files.get(item.id));
+        item.duration = duration;
+        if (poster) {
+            posters.set(item.id, poster);
+            item.preview = URL.createObjectURL(poster);
+        }
+        if (duration && duration > config.maxVideoSeconds + 0.5) {
+            item.state = 'error';
+            item.note = `Διαρκεί ${Math.round(duration)} δευτ. Έως ${config.maxVideoSeconds} δευτ.: κόψτε το στο κινητό και ξαναδοκιμάστε.`;
+            return;
+        }
+        item.state = 'waiting';
+        item.note = 'Βίντεο · ' + mb(item.size) + (duration ? ' · ' + Math.round(duration) + ' δευτ.' : '');
+    },
+
+    remove(item) {
+        this.items = this.items.filter((i) => i.id !== item.id);
+        files.delete(item.id);
+        posters.delete(item.id);
+    },
+
+    async submit(event) {
+        event.preventDefault();
+        if (this.busy) return;
+        this.busy = true;
+        this.summary = '';
+
+        const queue = this.items.filter((i) => i.state === 'waiting');
+        const worker = async () => {
+            while (queue.length) await this.upload(queue.shift());
+        };
+        await Promise.all([worker(), worker()]);
+
+        this.busy = false;
+        const ok = this.items.filter((i) => i.state === 'done').length;
+        const failed = this.items.filter((i) => i.state === 'error').length;
+        this.summary = failed
+            ? `Ανέβηκαν ${ok}. ${failed} δεν ανέβηκαν, δείτε γιατί στη λίστα.`
+            : `Ανέβηκαν ${ok}. Ανανέωση σελίδας…`;
+        if (ok && !failed) setTimeout(() => window.location.reload(), 900);
+    },
+
+    async upload(item) {
+        try {
+            let file = files.get(item.id);
+            if (!item.video) {
+                item.state = 'shrinking';
+                item.note = 'Σμίκρυνση…';
+                try { file = await shrinkImage(file); } catch { /* send the original */ }
+            }
+
+            const data = new FormData();
+            data.append('photos[0]', file, file.name);
+            if (posters.has(item.id)) data.append('posters[0]', posters.get(item.id), 'poster.jpg');
+            if (item.duration) data.append('durations[0]', String(item.duration));
+
+            item.state = 'uploading';
+            item.note = 'Ανεβαίνει · ' + mb(file.size);
+            await new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', config.url);
+                xhr.setRequestHeader('Accept', 'application/json');
+                xhr.setRequestHeader('X-CSRF-TOKEN', document.querySelector('meta[name="csrf-token"]')?.content ?? '');
+                xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+                xhr.upload.onprogress = (e) => { if (e.lengthComputable) item.progress = Math.round((e.loaded / e.total) * 100); };
+                xhr.onload = () => {
+                    if (xhr.status >= 200 && xhr.status < 300) return resolve();
+                    let message = 'Δεν ανέβηκε (σφάλμα ' + xhr.status + ').';
+                    if (xhr.status === 413) message = 'Πολύ μεγάλο αρχείο για τον server.';
+                    if (xhr.status === 419) message = 'Η σύνδεση έληξε. Ανανεώστε τη σελίδα και ξαναδοκιμάστε.';
+                    try {
+                        const body = JSON.parse(xhr.responseText);
+                        const first = body.errors ? Object.values(body.errors)[0]?.[0] : null;
+                        if (first) message = first;
+                    } catch { /* keep the generic message */ }
+                    reject(new Error(message));
+                };
+                xhr.onerror = () => reject(new Error('Χάθηκε η σύνδεση. Ξαναδοκιμάστε.'));
+                xhr.send(data);
+            });
+
+            item.state = 'done';
+            item.progress = 100;
+            item.note = 'Ανέβηκε ✓';
+        } catch (e) {
+            item.state = 'error';
+            item.note = e.message;
+        }
+    },
+  };
+});
+
 Alpine.start();
 
 /* ------------------------------------------------------------------ Trix */

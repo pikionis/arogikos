@@ -142,6 +142,21 @@
                         <span class="a-hint">Μπορείτε να διαλέξετε πολλές μαζί. Έως 6 MB η καθεμία.</span>
                         @error('photos.*')<span class="a-error">{{ $message }}</span>@enderror
                     </div>
+
+                    {{-- Για πολλές φωτογραφίες και βίντεο: ο φάκελος της εκδήλωσης στο gallery. --}}
+                    @unless ($isNew)
+                        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--admin-border)">
+                            @if ($album = $event->album)
+                                <a class="a-btn a-btn-ghost a-btn-sm" href="{{ route('admin.gallery.edit', $album) }}">
+                                    📁 Φάκελος στο gallery ({{ $album->photos()->count() }} αρχεία) →
+                                </a>
+                            @else
+                                <a class="a-btn a-btn-ghost a-btn-sm" href="{{ route('admin.gallery.create', ['event' => $event->id]) }}">
+                                    📁 Φτιάξτε φάκελο στο gallery για φωτογραφίες και βίντεο →
+                                </a>
+                            @endif
+                        </div>
+                    @endunless
                 </section>
 
                 <section class="a-card">

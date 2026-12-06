@@ -57,6 +57,14 @@
             {{ $event->location }}
           </span>
         @endif
+
+        {{-- Ο φάκελος της εκδήλωσης στο gallery, με όλες τις φωτογραφίες και τα βίντεο. --}}
+        @if (($album = $event->album) && $album->photos()->exists())
+          <a class="event-fact" href="{{ route('gallery.show', $album->slug) }}" style="text-decoration:none">
+            <span aria-hidden="true">📷</span>
+            {{ content('events.gallery_link') }} →
+          </a>
+        @endif
       </div>
     </div>
   </div>

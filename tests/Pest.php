@@ -53,6 +53,12 @@ function conditionalKeys(): array
         // These belong to a single event's own page, not to the list of
         // them; EventPageTest asserts each one where it does show.
         'events.event_crumb', 'events.photos_title', 'events.more_title', 'events.back',
+        // Only when the event has a folder in the gallery; GalleryFoldersTest.
+        'events.gallery_link',
+        // A folder's own page, an event folder, or a gallery with no folders
+        // yet; GalleryFoldersTest asserts each one where it does show.
+        'gallery.folders.event_pill', 'gallery.folders.empty', 'gallery.folders.back',
+        'gallery.folders.event_link', 'gallery.folders.more_title',
     ];
 }
 
