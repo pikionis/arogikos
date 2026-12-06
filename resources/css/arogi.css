@@ -812,27 +812,31 @@ html.reveal-on .reveal.in { opacity: 1; transform: none; }
   display: grid; gap: var(--s-3);
   margin-block: var(--s-6); padding-left: 0; list-style: none;
 }
+/* Το κείμενο του στοιχείου ρέει σαν μία παράγραφος, με την κουκκίδα κρεμασμένη
+   στα αριστερά. Με flex, ένα έντονο «Ξεκινάμε μαζί:» στην αρχή γινόταν δική
+   του στήλη, με πλάτος όσο η λέξη του, και κάθε κουκκίδα ξεκινούσε το κείμενο
+   σε άλλο σημείο. */
 .article-body li {
-  display: flex; gap: var(--s-3); align-items: flex-start;
+  position: relative; padding-left: calc(11px + var(--s-3));
   font-size: 1.08rem; line-height: 1.75; color: #3a352f;
 }
 .article-body ul > li::before {
-  content: ""; flex: none;
+  content: ""; position: absolute; left: 0; top: 11px;
   width: 11px; height: 11px; border-radius: 50%;
-  background: var(--green); margin-top: 11px;
+  background: var(--green);
 }
 .article-body ol { counter-reset: prose-step; }
-.article-body ol > li { counter-increment: prose-step; }
+.article-body ol > li { counter-increment: prose-step; padding-left: calc(28px + var(--s-3)); }
 .article-body ol > li::before {
-  content: counter(prose-step); flex: none;
+  content: counter(prose-step); position: absolute; left: 0; top: 2px;
   width: 28px; height: 28px; border-radius: 50%;
   background: var(--soft-green); color: var(--green-700);
   font-family: var(--font-head); font-weight: 800; font-size: .86rem;
-  display: grid; place-items: center; margin-top: 2px;
+  display: grid; place-items: center;
 }
 /* Μια λίστα μέσα σε λίστα δεν ξαναρχίζει από την αρχή της σελίδας. */
 .article-body li > ul,
-.article-body li > ol { margin-block: var(--s-3); width: 100%; }
+.article-body li > ol { margin-block: var(--s-3); }
 
 /* Οι σύνδεσμοι μέσα στο κείμενο πρέπει να φαίνονται σύνδεσμοι: το χρώμα μόνο
    του δεν φτάνει για όποιον δεν το ξεχωρίζει. */
