@@ -791,6 +791,7 @@ function inspectVideo(file) {
     });
 }
 
+const LINK_TIP = ' Ανεβάστε το στο YouTube, Facebook, Instagram ή TikTok και βάλτε τον σύνδεσμο πιο κάτω.';
 const mb = (bytes) => (bytes / 1024 / 1024).toFixed(1).replace('.', ',') + ' MB';
 
 Alpine.data('galleryUploader', (config) => {
@@ -828,7 +829,7 @@ Alpine.data('galleryUploader', (config) => {
                 item.note = 'Αυτό το αρχείο δεν είναι φωτογραφία ή βίντεο που δέχεται το site (JPG, PNG, WebP, MP4, MOV).';
             } else if (video && file.size > config.maxVideoMb * 1024 * 1024) {
                 item.state = 'error';
-                item.note = `Πολύ μεγάλο βίντεο (${mb(file.size)}). Έως ${config.maxVideoMb} MB: κόψτε το ή τραβήξτε σε 720p.`;
+                item.note = `Πολύ μεγάλο βίντεο (${mb(file.size)}, έως ${config.maxVideoMb} MB).`+LINK_TIP;
             }
 
             this.items.push(item);
@@ -852,7 +853,7 @@ Alpine.data('galleryUploader', (config) => {
         }
         if (duration && duration > config.maxVideoSeconds + 0.5) {
             item.state = 'error';
-            item.note = `Διαρκεί ${Math.round(duration)} δευτ. Έως ${config.maxVideoSeconds} δευτ.: κόψτε το στο κινητό και ξαναδοκιμάστε.`;
+            item.note = `Διαρκεί ${Math.round(duration)} δευτ. (έως ${config.maxVideoSeconds}).`+LINK_TIP;
             return;
         }
         item.state = 'waiting';
@@ -912,7 +913,7 @@ Alpine.data('galleryUploader', (config) => {
                 xhr.onload = () => {
                     if (xhr.status >= 200 && xhr.status < 300) return resolve();
                     let message = 'Δεν ανέβηκε (σφάλμα ' + xhr.status + ').';
-                    if (xhr.status === 413) message = 'Πολύ μεγάλο αρχείο για τον server.';
+                    if (xhr.status === 413) message = 'Πολύ μεγάλο αρχείο για τον server.' + (item.video ? LINK_TIP : '');
                     if (xhr.status === 419) message = 'Η σύνδεση έληξε. Ανανεώστε τη σελίδα και ξαναδοκιμάστε.';
                     try {
                         const body = JSON.parse(xhr.responseText);

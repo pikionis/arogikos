@@ -143,6 +143,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::delete('{album:id}', [GalleryController::class, 'destroy'])->name('destroy');
 
             Route::post('{album:id}/photos', [GalleryController::class, 'storePhotos'])->name('photos.store');
+            Route::post('{album:id}/links', [GalleryController::class, 'storeLink'])->name('links.store');
             Route::patch('photos/{photo}', [GalleryController::class, 'updatePhoto'])->name('photos.update');
             Route::delete('photos/{photo}', [GalleryController::class, 'destroyPhoto'])->name('photos.destroy');
         });

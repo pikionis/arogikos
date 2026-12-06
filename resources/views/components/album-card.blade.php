@@ -16,7 +16,13 @@
 <div @class(['card-wrap', 'reveal', $delay])>
 <a class="post-card folder-card" href="{{ route('gallery.show', $album->slug) }}">
     <div class="post-cover">
-        <x-media-image :model="$cover" collection="image" motif="group" :tint="$tint" :alt="$album->title" imgClass="cover-zoom" />
+        @if ($cover && ! $cover->getFirstMedia('image') && ($thumb = $cover->displayImageUrl()))
+            {{-- Ένα βίντεο από YouTube χωρίς δικό μας εξώφυλλο: η εικόνα της πλατφόρμας. --}}
+            <img class="cover-zoom" src="{{ $thumb }}" alt="{{ $album->title }}" loading="lazy" decoding="async"
+                 style="width:100%;height:100%;object-fit:cover">
+        @else
+            <x-media-image :model="$cover" collection="image" motif="group" :tint="$tint" :alt="$album->title" imgClass="cover-zoom" />
+        @endif
         @if (filled($counts = $album->countsLabel()))
             <span class="folder-count">
                 @if ($album->videoCount() > 0)<span class="folder-play" aria-hidden="true">▶</span>@endif

@@ -122,6 +122,7 @@
                         Βίντεο: έως {{ App\Http\Controllers\Admin\GalleryController::VIDEO_MAX_SECONDS }} δευτερόλεπτα
                         και {{ App\Http\Controllers\Admin\GalleryController::VIDEO_MAX_KB / 1024 }} MB το καθένα
                         (MP4 ή MOV). Από iPhone: Ρυθμίσεις → Κάμερα → Μορφές → «Πιο συμβατό», για να παίζουν παντού.
+                        Μεγαλύτερο βίντεο; <a href="#video-link">Βάλτε το με σύνδεσμο από YouTube, Facebook, Instagram ή TikTok</a>.
                     </p>
                     @error('photos')<span class="a-error">{{ $message }}</span>@enderror
                     @error('photos.*')<span class="a-error">{{ $message }}</span>@enderror
@@ -155,6 +156,42 @@
                 </form>
             </section>
 
+            <section class="a-card" id="video-link">
+                <h2 style="font-size:1rem;margin:0 0 4px">Βίντεο από YouTube, Facebook, Instagram ή TikTok</h2>
+                <p style="color:var(--color-ink-400);font-size:.84rem;margin:0 0 14px">
+                    Για μεγάλα ή μακριά βίντεο: ανεβάστε το στην πλατφόρμα και επικολλήστε εδώ τον σύνδεσμο.
+                    Παίζει μέσα στο site, χωρίς να βαραίνει τον server. Δέχεται και Vimeo.
+                </p>
+
+                <form method="POST" action="{{ route('admin.gallery.links.store', $album) }}" enctype="multipart/form-data">
+                    @csrf
+                    <div class="a-field">
+                        <label class="a-label" for="link_url">Σύνδεσμος βίντεο</label>
+                        <input class="a-input" id="link_url" name="link_url" type="url" maxlength="1000" required
+                               value="{{ old('link_url') }}" inputmode="url"
+                               placeholder="π.χ. https://www.youtube.com/watch?v=… ή https://www.instagram.com/reel/…">
+                        @error('link_url')<span class="a-error">{{ $message }}</span>@enderror
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                        <div class="a-field" style="margin-bottom:0">
+                            <label class="a-label" for="link_caption">Λεζάντα <span style="font-weight:400;color:var(--color-ink-400)">(προαιρετική)</span></label>
+                            <input class="a-input" id="link_caption" name="link_caption" type="text" maxlength="200"
+                                   value="{{ old('link_caption') }}">
+                        </div>
+                        <div class="a-field" style="margin-bottom:0">
+                            <label class="a-label" for="link_cover">Εξώφυλλο <span style="font-weight:400;color:var(--color-ink-400)">(προαιρετικό)</span></label>
+                            <input class="a-input" id="link_cover" name="link_cover" type="file"
+                                   accept="image/jpeg,image/png,image/webp" style="padding:7px 9px;font-size:.85rem">
+                            <span class="a-hint">Το YouTube δίνει δικό του. Για Facebook, Instagram, TikTok καλό είναι να βάλετε ένα.</span>
+                            @error('link_cover')<span class="a-error">{{ $message }}</span>@enderror
+                        </div>
+                    </div>
+
+                    <button class="a-btn a-btn-primary" type="submit" style="margin-top:16px">Προσθήκη βίντεο</button>
+                </form>
+            </section>
+
             <section class="a-card">
                 <h2 style="font-size:1rem;margin:0 0 14px">
                     Περιεχόμενο φακέλου ({{ $album->countsLabel() ?: '0' }})
@@ -170,7 +207,18 @@
                             <div style="border:1px solid var(--admin-border);border-radius:9px;overflow:hidden">
                                 <div style="aspect-ratio:4/3;background:var(--color-soft-green);position:relative">
                                     @php $thumb = $photo->imageUrl('thumb'); @endphp
-                                    @if ($photo->isVideo() && $photo->videoUrl())
+                                    @if ($link = $photo->videoLink())
+                                        @php $cover = $photo->displayImageUrl('thumb'); @endphp
+                                        <a href="{{ $link->url }}" target="_blank" rel="noopener"
+                                           style="display:grid;place-items:center;width:100%;height:100%;text-decoration:none;color:var(--color-ink-600);font-size:.85rem;background:{{ $cover ? '#000' : 'var(--color-soft-green)' }}">
+                                            @if ($cover)
+                                                <img src="{{ $cover }}" alt="" style="width:100%;height:100%;object-fit:cover">
+                                            @else
+                                                ▶ Άνοιγμα στο {{ $link->label() }}
+                                            @endif
+                                        </a>
+                                        <span class="a-badge a-badge-coral" style="position:absolute;top:8px;left:8px">{{ $link->label() }}</span>
+                                    @elseif ($photo->isVideo() && $photo->videoUrl())
                                         <video src="{{ $photo->videoUrl() }}" @if ($thumb) poster="{{ $thumb }}" @endif
                                                controls preload="none" playsinline
                                                style="width:100%;height:100%;object-fit:cover;background:#000"></video>
@@ -199,7 +247,7 @@
 
                                 <form method="POST" action="{{ route('admin.gallery.photos.destroy', $photo) }}"
                                       style="padding:0 10px 10px"
-                                      x-data="confirmable(@js($photo->isVideo() ? 'Διαγραφή αυτού του βίντεο;' : 'Διαγραφή αυτής της φωτογραφίας;'))"
+                                      x-data="confirmable(@js($photo->plays() ? 'Διαγραφή αυτού του βίντεο;' : 'Διαγραφή αυτής της φωτογραφίας;'))"
                                       @submit="confirm($event)">
                                     @csrf @method('DELETE')
                                     <button class="a-btn a-btn-danger a-btn-sm" type="submit" style="width:100%">

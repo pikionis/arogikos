@@ -535,7 +535,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-af69Q-ST.css",
+    "file": "assets/app-BVYkl-8I.css",
     "name": "app",
     "names": [
       "app.css"
@@ -650,7 +650,7 @@
     ]
   },
   "resources/js/admin.js": {
-    "file": "assets/admin-B8UuMdib.js",
+    "file": "assets/admin-DazVq9LI.js",
     "name": "admin",
     "src": "resources/js/admin.js",
     "isEntry": true,
@@ -662,7 +662,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-D5p5zIjc.js",
+    "file": "assets/app-Cu-87ccJ.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

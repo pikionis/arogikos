@@ -94,7 +94,15 @@ import { motif } from './motifs.js';
       const tint = it.dataset.tint || 'var(--soft-green)';
       const shape = it.dataset.shape || 'arch';
       const frameClass = shape === 'circle' ? 'frame-circle' : 'frame-arch';
-      if (it.dataset.video) {
+      if (it.dataset.embed) {
+        // Βίντεο από YouTube, Facebook, Instagram, TikTok, Vimeo: ο δικός τους
+        // player φορτώνει μόνο τώρα, όταν ο επισκέπτης το ανοίξει — όχι με τη σελίδα.
+        const vertical = it.hasAttribute('data-vertical');
+        stage.innerHTML = `<div class="lb-embed${vertical ? ' is-vertical' : ''}"><iframe allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+        const f = stage.querySelector('iframe');
+        f.title = it.dataset.cap || it.dataset.provider || 'Βίντεο';
+        f.src = it.dataset.embed;
+      } else if (it.dataset.video) {
         // Το βίντεο παίζει στο ίδιο παράθυρο με τις φωτογραφίες, χωρίς ήχο
         // στην αρχή: ο επισκέπτης τον ανοίγει αν θέλει.
         stage.innerHTML = `<div class="lb-video"><video controls autoplay muted playsinline preload="metadata"></video></div>`;
