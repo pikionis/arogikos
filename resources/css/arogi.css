@@ -835,6 +835,37 @@ html.reveal-on .reveal.in { opacity: 1; transform: none; }
   display: grid; place-items: center;
 }
 /* Μια λίστα μέσα σε λίστα δεν ξαναρχίζει από την αρχή της σελίδας. */
+/* Λίστες με έντονη ετικέτα στην αρχή κάθε στοιχείου («Ξεκινάμε μαζί:» …):
+   δύο στήλες. Οι ετικέτες η μία κάτω από την άλλη, και το κείμενο όλων ξεκινά
+   στο ίδιο σημείο. Η στήλη της ετικέτας παίρνει το πλάτος της μεγαλύτερης,
+   έως το ένα τρίτο περίπου· πιο μακριές ετικέτες αναδιπλώνονται μέσα της.
+   Τα span τα βάζει το App\Support\ProseLists όταν σχεδιάζεται η σελίδα. */
+.article-body ul.label-list { grid-template-columns: 11px fit-content(36%) 1fr; column-gap: var(--s-4); }
+.article-body ol.label-list { grid-template-columns: 28px fit-content(36%) 1fr; column-gap: var(--s-4); }
+.article-body .label-list > li {
+  display: grid; grid-column: 1 / -1; grid-template-columns: subgrid;
+  align-items: start; padding-left: 0;
+}
+.article-body .label-list > li::before { position: static; grid-column: 1; }
+.article-body ul.label-list > li::before { margin-top: 11px; }
+.article-body ol.label-list > li::before { margin-top: 2px; }
+.article-body .label-list .li-label { grid-column: 2; }
+.article-body .label-list .li-text { grid-column: 3; min-width: 0; }
+.article-body .label-list .li-text-wide { grid-column: 2 / -1; }
+/* Στο κινητό δεν χωράνε δύο στήλες: η ετικέτα πάνω, το κείμενο από κάτω. */
+@media (max-width: 560px) {
+  .article-body ul.label-list,
+  .article-body ol.label-list { grid-template-columns: 1fr; }
+  .article-body .label-list > li { display: block; }
+  .article-body ul.label-list > li { padding-left: calc(11px + var(--s-3)); }
+  .article-body ol.label-list > li { padding-left: calc(28px + var(--s-3)); }
+  .article-body .label-list > li { position: relative; }
+  .article-body .label-list > li::before { position: absolute; left: 0; margin-top: 0; }
+  .article-body ul.label-list > li::before { top: 11px; margin-top: 0; }
+  .article-body ol.label-list > li::before { top: 2px; margin-top: 0; }
+  .article-body .label-list .li-label,
+  .article-body .label-list .li-text { display: block; }
+}
 .article-body li > ul,
 .article-body li > ol { margin-block: var(--s-3); }
 
