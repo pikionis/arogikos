@@ -87,7 +87,7 @@
 
   <div class="container column">
     <div class="article-body reveal">
-      {!! $article->body !!}
+      {!! App\Support\ProseLists::columns($article->body) !!}
     </div>
   </div>
 

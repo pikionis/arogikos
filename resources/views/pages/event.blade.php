@@ -78,7 +78,7 @@
   @if (filled($event->body))
     <div class="container column">
       <div class="article-body reveal">
-        {!! $event->body !!}
+        {!! App\Support\ProseLists::columns($event->body) !!}
       </div>
     </div>
   @endif
