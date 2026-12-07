@@ -66,7 +66,7 @@ class Album extends Model
      */
     public function coverItem(): ?Photo
     {
-        return $this->photos->first(fn (Photo $p) => $p->imageUrl('thumb') !== null);
+        return $this->photos->first(fn (Photo $p) => $p->displayImageUrl('thumb') !== null);
     }
 
     public function imageCount(): int
@@ -76,7 +76,7 @@ class Album extends Model
 
     public function videoCount(): int
     {
-        return $this->photos->where('kind', Photo::KIND_VIDEO)->count();
+        return $this->photos->whereIn('kind', [Photo::KIND_VIDEO, Photo::KIND_LINK])->count();
     }
 
     /** «6 Δεκεμβρίου 2026», or the event's day if the folder has none of its own. */

@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\AlbumRequest;
 use App\Models\Cms\Album;
 use App\Models\Cms\Event;
 use App\Models\Cms\Photo;
+use App\Support\VideoLink;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -41,7 +42,7 @@ class GalleryController extends Controller
             'albums' => $albumModel::query()
                 ->withCount([
                     'photos',
-                    'photos as videos_count' => fn ($q) => $q->where('kind', Photo::KIND_VIDEO),
+                    'photos as videos_count' => fn ($q) => $q->whereIn('kind', [Photo::KIND_VIDEO, Photo::KIND_LINK]),
                 ])
                 ->with('event')
                 ->orderBy('sort_order')
@@ -198,6 +199,57 @@ class GalleryController extends Controller
         $count = $images + $videos;
 
         return back()->with('status', "Προστέθηκαν {$count} αρχεία.");
+    }
+
+    /**
+     * A video that lives on YouTube, Facebook, Instagram, TikTok or Vimeo:
+     * only its link is kept, and the platform's player shows it on the site.
+     * The way in for anything longer or heavier than an upload allows.
+     */
+    public function storeLink(Request $request, Album $album): RedirectResponse
+    {
+        $this->authorize('manage-content');
+
+        $validated = $request->validate([
+            'link_url' => [
+                'required', 'string', 'max:1000',
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    if (VideoLink::parse((string) $value) === null) {
+                        $fail(str_contains((string) $value, 'vm.tiktok.com') || str_contains((string) $value, 'vt.tiktok.com')
+                            ? 'Για το TikTok χρειάζεται ο πλήρης σύνδεσμος (ανοίξτε το βίντεο στον browser και αντιγράψτε τη διεύθυνση, με /video/ μέσα).'
+                            : 'Δεν αναγνωρίζεται ως σύνδεσμος βίντεο από YouTube, Facebook, Instagram, TikTok ή Vimeo.');
+                    }
+                },
+            ],
+            'link_caption' => ['nullable', 'string', 'max:200'],
+            'link_cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.self::IMAGE_MAX_KB],
+        ], [
+            'link_url.required' => 'Επικολλήστε τον σύνδεσμο του βίντεο.',
+            'link_cover.image' => 'Το εξώφυλλο πρέπει να είναι φωτογραφία JPG, PNG ή WebP.',
+        ], [
+            'link_url' => 'σύνδεσμος',
+        ]);
+
+        /** @var class-string<Photo> $photoModel */
+        $photoModel = cms_model('photo');
+
+        $photo = $photoModel::create([
+            'album_id' => $album->getKey(),
+            'kind' => Photo::KIND_LINK,
+            'link_url' => trim($validated['link_url']),
+            'caption' => $validated['link_caption'] ?? null,
+            'sort_order' => (int) $album->photos()->max('sort_order') + 1,
+        ]);
+
+        if (($cover = $request->file('link_cover')) instanceof UploadedFile) {
+            $this->attach($photo, $cover, 'image');
+        }
+
+        $album->touch();
+
+        $provider = VideoLink::parse($photo->link_url)->label();
+
+        return back()->with('status', "Το βίντεο από {$provider} προστέθηκε.");
     }
 
     public function updatePhoto(Request $request, Photo $photo): RedirectResponse

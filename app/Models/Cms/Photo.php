@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Cms;
 
 use App\Support\SitemapCache;
+use App\Support\VideoLink;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -29,7 +30,10 @@ class Photo extends Model implements HasMedia
 
     public const KIND_VIDEO = 'video';
 
-    protected $fillable = ['album_id', 'kind', 'caption', 'sort_order'];
+    /** A video on YouTube, Facebook, Instagram, TikTok or Vimeo. */
+    public const KIND_LINK = 'link';
+
+    protected $fillable = ['album_id', 'kind', 'link_url', 'caption', 'sort_order'];
 
     protected $attributes = [
         'kind' => self::KIND_IMAGE,
@@ -64,6 +68,31 @@ class Photo extends Model implements HasMedia
     public function isVideo(): bool
     {
         return $this->kind === self::KIND_VIDEO;
+    }
+
+    public function isLink(): bool
+    {
+        return $this->kind === self::KIND_LINK;
+    }
+
+    /** Anything that plays: an uploaded video or one from a platform. */
+    public function plays(): bool
+    {
+        return $this->isVideo() || $this->isLink();
+    }
+
+    public function videoLink(): ?VideoLink
+    {
+        return $this->isLink() ? VideoLink::parse($this->link_url) : null;
+    }
+
+    /**
+     * The picture shown in the grid: our own (an uploaded photo, a video's
+     * still, or a cover chosen for a link), else the platform's thumbnail.
+     */
+    public function displayImageUrl(string $conversion = 'web'): ?string
+    {
+        return $this->imageUrl($conversion) ?? $this->videoLink()?->thumbnail;
     }
 
     public function videoUrl(): ?string

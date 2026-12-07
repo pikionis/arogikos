@@ -2,7 +2,7 @@
 
 @section('meta_title', $album->title.' — '.content('gallery.hero.crumb').' — '.setting('org_name', 'Αρωγή'))
 @section('meta_description', Str::limit($album->description ?: content('gallery.seo.description'), 155))
-@if ($ogImage = $album->coverItem()?->imageUrl('web'))
+@if ($ogImage = $album->coverItem()?->displayImageUrl('web'))
   @section('og_image', $ogImage)
   @section('og_image_alt', $album->title)
 @endif
@@ -63,18 +63,29 @@
           $frame = $isArch ? 'frame-arch' : 'frame-circle';
           $aspect = $isArch ? ($i % 4 === 0 ? 'tall' : 'wide') : 'sq';
           $motif = ['group','one','figures','book','sun'][$i % 5];
-          $full = $photo->imageUrl('web');
+          $full = $photo->displayImageUrl('web');
           $video = $photo->isVideo() ? $photo->videoUrl() : null;
+          $link = $photo->videoLink();
           $label = $photo->caption ?: $album->title;
         @endphp
-        <div class="gal-item {{ $frame }} {{ $aspect }} reveal" @if ($video) data-kind="video" @endif
+        @continue($photo->isLink() && ! $link)
+        <div class="gal-item {{ $frame }} {{ $aspect }} reveal" @if ($video || $link) data-kind="video" @endif
              data-lightbox data-shape="{{ $shape }}" data-tint="{{ $tint }}" data-motif="{{ $motif }}"
              data-cap="{{ $photo->caption }}" @if ($full) data-full="{{ $full }}" @endif
              @if ($video) data-video="{{ $video }}" @endif
-             role="button" tabindex="0" aria-label="{{ $video ? 'Βίντεο: ' : '' }}{{ $label }}">
-          <x-media-image :model="$photo" collection="image" :motif="$motif" :tint="$tint" :alt="$label" imgClass="gal-img" />
-          @if ($video)
+             @if ($link) data-embed="{{ $link->embed }}" data-provider="{{ $link->label() }}" @if ($link->vertical) data-vertical @endif @endif
+             role="button" tabindex="0" aria-label="{{ ($video || $link) ? 'Βίντεο: ' : '' }}{{ $label }}">
+          @if ($link && ! $photo->getFirstMedia('image') && $link->thumbnail)
+            <img class="gal-img" src="{{ $link->thumbnail }}" alt="{{ $label }}" loading="lazy" decoding="async"
+                 style="width:100%;height:100%;object-fit:cover;background:{{ $tint }}">
+          @else
+            <x-media-image :model="$photo" collection="image" :motif="$motif" :tint="$tint" :alt="$label" imgClass="gal-img" />
+          @endif
+          @if ($video || $link)
             <span class="gal-play" aria-hidden="true"></span>
+          @endif
+          @if ($link)
+            <span class="gal-source">{{ $link->label() }}</span>
           @endif
           @if (filled($photo->caption))
             <div class="gal-cap">{{ $photo->caption }}</div>
